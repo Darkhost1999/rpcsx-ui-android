@@ -1,35 +1,29 @@
 package net.rpcsx.ui.settings.components.core
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import net.rpcsx.ui.settings.components.LocalPreferenceState
-import net.rpcsx.ui.settings.util.preferenceColor
-import net.rpcsx.ui.settings.util.preferenceSubtitleColor
+import net.rpcsx.ui.settings.components.util.preferenceColor
+import net.rpcsx.ui.settings.components.util.preferenceSubtitleColor
 
 @Composable
-internal fun PreferenceTitle(
+fun PreferenceTitle(
     title: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = LocalPreferenceState.current,
     maxLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Ellipsis,
-    style: TextStyle = MaterialTheme.typography.headlineMedium.copy(
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Normal,
-        lineHeight = 22.sp
-    ),
+    style: TextStyle = MaterialTheme.typography.bodyLarge,
     color: Color = preferenceColor(enabled, LocalContentColor.current)
 ) {
     Text(
@@ -43,36 +37,34 @@ internal fun PreferenceTitle(
 }
 
 @Composable
-internal fun PreferenceValue(
+fun PreferenceValue(
     text: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = LocalPreferenceState.current,
     maxLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Ellipsis,
-    style: TextStyle = MaterialTheme.typography.labelMedium.copy(
-        fontSize = 13.sp,
-        fontWeight = FontWeight.Bold,
-    ),
-    color: Color = preferenceColor(enabled, LocalContentColor.current)
 ) {
     Text(
         text = text,
-        modifier = modifier.animateContentSize(),
-        style = style,
+        modifier = modifier,
+        style = MaterialTheme.typography.bodyMedium,
         maxLines = maxLines,
         overflow = overflow,
-        color = color,
+        color = if (enabled)
+            MaterialTheme.colorScheme.primary
+        else
+            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
     )
 }
 
 @Composable
-internal fun PreferenceTitle(
+fun PreferenceTitle(
     title: AnnotatedString,
     modifier: Modifier = Modifier,
     enabled: Boolean = LocalPreferenceState.current,
     maxLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Ellipsis,
-    style: TextStyle = MaterialTheme.typography.titleMedium,
+    style: TextStyle = MaterialTheme.typography.bodyLarge,
     color: Color = preferenceColor(enabled, LocalContentColor.current)
 ) {
     Text(

@@ -1,4 +1,4 @@
-package net.rpcsx.ui.settings.util
+package net.rpcsx.ui.settings.components.util
 
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.ui.Modifier

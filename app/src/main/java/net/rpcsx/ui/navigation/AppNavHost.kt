@@ -26,11 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
@@ -95,9 +90,9 @@ import net.rpcsx.ui.channels.uiTextToChannel
 import net.rpcsx.ui.channels.uiTextToChannels
 import net.rpcsx.ui.drivers.GpuDriversScreen
 import net.rpcsx.ui.games.GamesScreen
-import net.rpcsx.ui.settings.AdvancedSettingsScreen
-import net.rpcsx.ui.settings.ControllerSettings
-import net.rpcsx.ui.settings.SettingsScreen
+import net.rpcsx.ui.settings.main.AdvancedSettingsScreen
+import net.rpcsx.ui.settings.main.ControllerSettingsScreen
+import net.rpcsx.ui.settings.main.SettingsScreen
 import net.rpcsx.ui.user.UsersScreen
 import net.rpcsx.utils.FileUtil
 import net.rpcsx.utils.RpcsxUpdater
@@ -112,6 +107,13 @@ fun AppNavHost() {
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE) }
     val rpcsxLibrary by remember { RPCSX.activeLibrary }
+
+    val navigateTo: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     var gpuDriverChannelList =
         prefs.getStringSet("gpu_driver_channel_list", setOf(DefaultGpuDriverChannel))?.toList()
@@ -187,7 +189,7 @@ fun AppNavHost() {
             route = "games"
         ) {
             GamesDestination(
-                navigateToSettings = { navController.navigate("settings") },
+                navigateToSettings = { navigateTo("settings") },
                 drawerState
             )
         }
@@ -219,7 +221,7 @@ fun AppNavHost() {
                 ) {
                     AdvancedSettingsScreen(
                         navigateBack = navController::navigateUp,
-                        navigateTo = navController::navigate,
+                        navigateTo = navigateTo,
                         settings = elemObject,
                         path = elemPath
                     )
@@ -234,7 +236,7 @@ fun AppNavHost() {
         ) {
             AdvancedSettingsScreen(
                 navigateBack = navController::navigateUp,
-                navigateTo = navController::navigate,
+                navigateTo = navigateTo,
                 settings = settings.value,
             )
         }
@@ -244,7 +246,7 @@ fun AppNavHost() {
         ) {
             SettingsScreen(
                 navigateBack = navController::navigateUp,
-                navigateTo = navController::navigate,
+                navigateTo = navigateTo,
                 onRefresh = refreshSettings
             )
         }
@@ -252,7 +254,7 @@ fun AppNavHost() {
         composable(
             route = "controls"
         ) {
-            ControllerSettings(
+            ControllerSettingsScreen(
                 navigateBack = navController::navigateUp
             )
         }
@@ -270,7 +272,7 @@ fun AppNavHost() {
         ) {
             UpdateChannelsScreen(
                 navigateBack = navController::navigateUp,
-                navigateTo = navController::navigate,
+                navigateTo = navigateTo,
             )
         }
 
@@ -585,7 +587,7 @@ fun GamesDestination(
                     NavigationDrawerItem(
                         label = { Text(stringResource(R.string.settings)) },
                         selected = false,
-                        icon = { Icon(Icons.Default.Settings, null) },
+                        icon = { Icon(painter = painterResource(id = R.drawable.ic_settings), null) },
                         onClick = navigateToSettings
                     )
 
@@ -641,7 +643,7 @@ fun GamesDestination(
                     NavigationDrawerItem(
                         label = { Text(stringResource(R.string.about)) },
                         selected = false,
-                        icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+                        icon = { Icon(painter = painterResource(id = R.drawable.ic_info), contentDescription = null) },
                         onClick = {
                             val versionInfo = "UI: ${BuildConfig.Version}\nRPCSX: ${RpcsxUpdater.getCurrentVersion()}"
                             AlertDialogQueue.showDialog(
@@ -697,7 +699,7 @@ fun GamesDestination(
                             }
                         }) {
                             Icon(
-                                imageVector = Icons.Filled.Menu,
+                                painter = painterResource(id = R.drawable.ic_menu),
                                 contentDescription = "Open menu"
                             )
                         }
@@ -773,7 +775,7 @@ fun DropUpFloatingActionButton(
             FloatingActionButton(
                 onClick = { expanded = !expanded }
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "Add")
+                Icon(painter = painterResource(id = R.drawable.ic_add), contentDescription = "Add")
             }
         }
     }

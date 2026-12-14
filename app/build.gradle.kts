@@ -1,20 +1,19 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
-    id("org.jetbrains.kotlin.plugin.serialization")
+    alias(libs.plugins.kotlin.serialization)
     id("kotlin-parcelize")
 }
 
 android {
     namespace = "net.rpcsx"
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion = "29.0.13113456"
 
     defaultConfig {
         applicationId = "net.rpcsx"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 37
         versionCode = 1
         versionName = "${System.getenv("RX_VERSION") ?: "local"}${if (System.getenv("RX_SHA") != null) "-" + System.getenv("RX_SHA") else ""}"
 
@@ -27,41 +26,16 @@ android {
     }
 
     signingConfigs {
-        create("custom-key") {
-            val keystoreAlias = System.getenv("KEYSTORE_ALIAS") ?: ""
-            val keystorePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
-            val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
+        val keystoreAlias = System.getenv("KEYSTORE_ALIAS") ?: ""
+        val keystorePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
+        val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
 
-            if (keystorePath.isNotEmpty() && file(keystorePath).exists() && file(keystorePath).length() > 0) {
+        if (keystorePath.isNotEmpty() && file(keystorePath).exists() && file(keystorePath).length() > 0) {
+            create("custom-key") {
                 keyAlias = keystoreAlias
                 keyPassword = keystorePassword
                 storeFile = file(keystorePath)
                 storePassword = keystorePassword
-            } else {
-                val debugKeystoreFile = file("${System.getProperty("user.home")}/debug.keystore")
-
-                println("⚠️ Custom keystore not found or empty! creating debug keystore.")
-
-                if (!debugKeystoreFile.exists()) {
-                    Runtime.getRuntime().exec(
-                        arrayOf(
-                            "keytool", "-genkeypair",
-                            "-v", "-keystore", debugKeystoreFile.absolutePath,
-                            "-storepass", "android",
-                            "-keypass", "android",
-                            "-alias", "androiddebugkey",
-                            "-keyalg", "RSA",
-                            "-keysize", "2048",
-                            "-validity", "10000",
-                            "-dname", "CN=Android Debug,O=Android,C=US"
-                        )
-                    ).waitFor()
-                }
-
-                keyAlias = "androiddebugkey"
-                keyPassword = "android"
-                storeFile = debugKeystoreFile
-                storePassword = "android"
             }
         }
     }
@@ -74,17 +48,13 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("custom-key") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("custom-key") ?: signingConfigs.getByName("debug")
         }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = "11"
     }
 
     externalNativeBuild {
@@ -100,13 +70,15 @@ android {
         buildConfig = true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.15"
-    }
-
     packaging {
         // This is necessary for libadrenotools custom driver loading
         jniLibs.useLegacyPackaging = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
     }
 }
 
@@ -115,8 +87,7 @@ base.archivesName = "rpcsx"
 dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.ui.tooling.preview.android)
-    val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
-    implementation(composeBom)
+    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.material3)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -131,4 +102,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.coil.compose)
     implementation(libs.squareup.okhttp3)
+    implementation(libs.androidx.documentfile)
+    implementation(libs.materialswitch)
 }

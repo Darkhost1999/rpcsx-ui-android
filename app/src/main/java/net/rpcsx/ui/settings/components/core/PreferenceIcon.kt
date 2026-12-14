@@ -9,8 +9,8 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import net.rpcsx.ui.settings.components.LocalPreferenceState
-import net.rpcsx.ui.settings.util.preferenceColor
-import net.rpcsx.ui.settings.util.sizeIn
+import net.rpcsx.ui.settings.components.util.preferenceColor
+import net.rpcsx.ui.settings.components.util.sizeIn
 
 @Composable
 fun PreferenceIcon(

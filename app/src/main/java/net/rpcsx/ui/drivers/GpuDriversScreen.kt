@@ -1,6 +1,5 @@
 package net.rpcsx.ui.drivers
 
-import android.content.Context
 import android.content.res.Configuration
 import android.net.Uri
 import android.util.Log
@@ -23,9 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
@@ -62,10 +58,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.content.edit
+import net.rpcsx.ui.settings.components.core.DeletableListItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -73,11 +70,10 @@ import net.rpcsx.R
 import net.rpcsx.RPCSX
 import net.rpcsx.dialogs.AlertDialogQueue
 import net.rpcsx.ui.channels.DefaultGpuDriverChannel
-import net.rpcsx.ui.settings.components.core.DeletableListItem
 import net.rpcsx.utils.DriversFetcher
-import net.rpcsx.utils.GitHub
 import net.rpcsx.utils.GeneralSettings
 import net.rpcsx.utils.GeneralSettings.string
+import net.rpcsx.utils.GitHub
 import net.rpcsx.utils.GpuDriverHelper
 import net.rpcsx.utils.GpuDriverInstallResult
 import java.io.File
@@ -175,7 +171,7 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
                 IconButton(
                     onClick = navigateBack
                 ) {
-                    Icon(imageVector = Icons.AutoMirrored.Default.KeyboardArrowLeft, null)
+                    Icon(painter = painterResource(id = R.drawable.ic_keyboard_arrow_left), null)
                 }
             })
     }) { paddingValues ->
@@ -270,7 +266,7 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
                             Text(stringResource(R.string.installing))
                         } else {
                             Icon(
-                                imageVector = Icons.Default.Add,
+                                painter = painterResource(id = R.drawable.ic_add),
                                 contentDescription = "Install Driver"
                             )
                         }

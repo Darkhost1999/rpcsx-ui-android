@@ -9,14 +9,13 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.builtins.ListSerializer
-import okhttp3.*
-import okio.buffer
-import okio.sink
+import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.File
-import java.io.RandomAccessFile
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
@@ -96,8 +95,8 @@ object GitHub {
         val request = Request.Builder().url(url).build()
         try {
             val response = client.newCall(request).execute()
-            val body = response.body?.string()
-            if (!response.isSuccessful || body == null) {
+            val body = response.body.string()
+            if (!response.isSuccessful) {
                 return@withContext GetResult.Error(response.code, response.message)
             }
 
@@ -178,11 +177,11 @@ object GitHub {
                         .build()
 
                     client.newCall(partRequest).execute().use { partResponse ->
-                        if (!partResponse.isSuccessful || partResponse.body == null) {
+                        if (!partResponse.isSuccessful) {
                             throw IOException("Part $i failed")
                         }
 
-                        val inputStream = partResponse.body!!.byteStream()
+                        val inputStream = partResponse.body.byteStream()
                         val raf = RandomAccessFile(destinationFile, "rw")
                         raf.seek(start)
 

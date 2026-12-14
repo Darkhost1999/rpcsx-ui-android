@@ -1,4 +1,4 @@
-package net.rpcsx.ui.settings.util
+package net.rpcsx.ui.settings.components.util
 
 import androidx.compose.ui.graphics.Color
 
